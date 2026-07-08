@@ -1,0 +1,1 @@
+"""AlfaMachineMind — Raporlama Modülleri"""

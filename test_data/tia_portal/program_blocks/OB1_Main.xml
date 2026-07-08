@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AlfaMachineMind Test Verisi — OB1 Main
+  Ana program bloğu — tüm diğer blokları çağırır
+-->
+<Document>
+  <Engineering version="V17" />
+  <SW.Blocks.OB ID="0">
+    <AttributeList>
+      <Name>Main</Name>
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <BlockComment>Ana program bloğu. Her çevrimde çalışır. Güvenlik kontrolü, mod yönetimi, konveyör ve motor kontrolünü sırasıyla çağırır.</BlockComment>
+    </AttributeList>
+    <ObjectList>
+
+      <!-- Network 1: Güvenlik Kontrolü -->
+      <SW.Blocks.CompileUnit ID="N1" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Güvenlik Kontrolü</Title>
+          <Comment>İlk olarak güvenlik koşullarını kontrol et</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Call BlockType="FC" BlockNumber="1" UId="10">
+                  <CallInfo Name="FC_Safety_Check" BlockType="FC" />
+                </Call>
+              </Parts>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 2: Mod Yönetimi -->
+      <SW.Blocks.CompileUnit ID="N2" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Mod Yönetimi</Title>
+          <Comment>Auto/Manual mod seçimi ve geçiş kontrolü</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <!-- Auto mod seçimi: Safety_OK AND HMI_Mode_Auto -->
+                <Access Scope="GlobalVariable" UId="20">
+                  <Symbol><Component Name="Safety_OK" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol><Component Name="HMI_Mode_Auto" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol><Component Name="Air_Pressure_OK" /></Symbol>
+                </Access>
+                <Part Name="Contact" UId="23" />
+                <Part Name="Contact" UId="24" />
+                <Part Name="Contact" UId="25" />
+                <Part Name="ACoil" UId="26" />
+                <Access Scope="GlobalVariable" UId="27">
+                  <Symbol><Component Name="System_Auto_Active" /></Symbol>
+                </Access>
+              </Parts>
+              <Wires>
+                <Wire UId="W20"><Powerrail /><NameCon UId="23" Name="in" /></Wire>
+                <Wire UId="W21"><NameCon UId="23" Name="out" /><NameCon UId="24" Name="in" /></Wire>
+                <Wire UId="W22"><NameCon UId="24" Name="out" /><NameCon UId="25" Name="in" /></Wire>
+                <Wire UId="W23"><NameCon UId="25" Name="out" /><NameCon UId="26" Name="in" /></Wire>
+              </Wires>
+              <LogicDescription>
+                System_Auto_Active := Safety_OK AND HMI_Mode_Auto AND Air_Pressure_OK
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 3: Manual Mod -->
+      <SW.Blocks.CompileUnit ID="N3" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Manuel Mod Yönetimi</Title>
+          <Comment>Manuel mod aktifleştirme</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="30">
+                  <Symbol><Component Name="Safety_OK" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="31">
+                  <Symbol><Component Name="HMI_Mode_Manual" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="32">
+                  <Symbol><Component Name="System_Manual_Active" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                System_Manual_Active := Safety_OK AND HMI_Mode_Manual
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 4: Motor Kontrol Çağırma -->
+      <SW.Blocks.CompileUnit ID="N4" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Konveyör Motor Kontrolü</Title>
+          <Comment>Konveyör motorunun VFD üzerinden kontrolü</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Call BlockType="FB" BlockNumber="1" InstanceDB="DB1" UId="40">
+                  <CallInfo Name="FB_Motor_Control" BlockType="FB">
+                    <Instance BlockType="DB" BlockNumber="1" Name="DB_Motor_Conv1" />
+                    <Parameter Name="i_Start" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="HMI_Start_Btn" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Stop" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="HMI_Stop_Btn" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Safety_OK" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Safety_OK" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_VFD_Ready" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="VFD01_Ready" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_VFD_Fault" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="VFD01_Fault" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_VFD_Running" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="VFD01_Running" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Auto_Mode" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="System_Auto_Active" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="o_VFD_Start" Section="Output" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="VFD01_Start" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="o_VFD_Reset" Section="Output" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="VFD01_Reset" /></Symbol></Access>
+                    </Parameter>
+                  </CallInfo>
+                </Call>
+              </Parts>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 5: Konveyör Otomasyon -->
+      <SW.Blocks.CompileUnit ID="N5" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Konveyör Otomasyon Çevrimi</Title>
+          <Comment>Ürün algılama, durdurma, kelepçeleme, işlem ve bırakma çevrimi</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Call BlockType="FB" BlockNumber="2" InstanceDB="DB2" UId="50">
+                  <CallInfo Name="FB_Conveyor" BlockType="FB">
+                    <Instance BlockType="DB" BlockNumber="2" Name="DB_Conveyor" />
+                    <Parameter Name="i_Auto_Mode" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="System_Auto_Active" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Part_Detected" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Sensor_PartDetect" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Conv_End" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Sensor_Conv1_End" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Stopper_Home" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Stopper_Cyl_Home" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Stopper_Work" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Stopper_Cyl_Work" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Clamp_Home" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Clamp_Cyl_Home" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Clamp_Work" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Clamp_Cyl_Work" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="i_Safety_OK" Section="Input" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Safety_OK" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="o_Stopper_Valve" Section="Output" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Stopper_Valve" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="o_Clamp_Valve" Section="Output" Type="Bool">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Clamp_Valve" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="o_Cycle_Step" Section="Output" Type="Int">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Cycle_Step" /></Symbol></Access>
+                    </Parameter>
+                    <Parameter Name="o_Part_Count" Section="Output" Type="Int">
+                      <Access Scope="GlobalVariable"><Symbol><Component Name="Part_Count" /></Symbol></Access>
+                    </Parameter>
+                  </CallInfo>
+                </Call>
+              </Parts>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 6: Sinyal Lambaları -->
+      <SW.Blocks.CompileUnit ID="N6" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Sinyal Lambaları</Title>
+          <Comment>Yeşil: Sistem çalışıyor, Kırmızı: Arıza var</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="60">
+                  <Symbol><Component Name="System_Running" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="61">
+                  <Symbol><Component Name="Signal_Lamp_Green" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="62">
+                  <Symbol><Component Name="VFD01_Fault" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="63">
+                  <Symbol><Component Name="Signal_Lamp_Red" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                Signal_Lamp_Green := System_Running
+                Signal_Lamp_Red := VFD01_Fault OR NOT Safety_OK
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 7: Fan Motoru -->
+      <SW.Blocks.CompileUnit ID="N7" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Fan Motoru Kontrolü</Title>
+          <Comment>Fan motoru sistem çalıştığında otomatik başlar</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="70">
+                  <Symbol><Component Name="System_Running" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="71">
+                  <Symbol><Component Name="Safety_OK" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="72">
+                  <Symbol><Component Name="Fan_Motor_Start" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                Fan_Motor_Start := System_Running AND Safety_OK
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+    </ObjectList>
+  </SW.Blocks.OB>
+</Document>

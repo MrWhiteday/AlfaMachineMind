@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AlfaMachineMind Test Verisi — Alarm Tablosu
+  Senaryo: Basit Konveyör Sistemi
+-->
+<Document>
+  <Engineering version="V17" />
+  <DocumentInfo>
+    <Created>2026-07-08T12:00:00.0Z</Created>
+  </DocumentInfo>
+
+  <SW.AlarmTable ID="1">
+    <AttributeList>
+      <Name>Alarm_Table</Name>
+    </AttributeList>
+    <ObjectList>
+
+      <SW.Alarm ID="1001">
+        <AttributeList>
+          <AlarmNumber>1001</AlarmNumber>
+          <Name>AL_EStop_1</Name>
+          <TriggerTag>E_Stop_1</TriggerTag>
+          <TriggerCondition>FALSE</TriggerCondition>
+          <AlarmClass>Error</AlarmClass>
+          <Priority>High</Priority>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1001T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1001T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>ACİL STOP 1 BASILDI — Makine acil durduruldu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1002">
+        <AttributeList>
+          <AlarmNumber>1002</AlarmNumber>
+          <Name>AL_EStop_2</Name>
+          <TriggerTag>E_Stop_2</TriggerTag>
+          <TriggerCondition>FALSE</TriggerCondition>
+          <AlarmClass>Error</AlarmClass>
+          <Priority>High</Priority>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1002T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1002T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>ACİL STOP 2 BASILDI — Makine acil durduruldu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1003">
+        <AttributeList>
+          <AlarmNumber>1003</AlarmNumber>
+          <Name>AL_SafetyDoor</Name>
+          <TriggerTag>Safety_Door_Closed</TriggerTag>
+          <TriggerCondition>FALSE</TriggerCondition>
+          <AlarmClass>Error</AlarmClass>
+          <Priority>High</Priority>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1003T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1003T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>GÜVENLİK KAPISI AÇIK — Makine durduruldu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1004">
+        <AttributeList>
+          <AlarmNumber>1004</AlarmNumber>
+          <Name>AL_AirPressure</Name>
+          <TriggerTag>Air_Pressure_OK</TriggerTag>
+          <TriggerCondition>FALSE</TriggerCondition>
+          <AlarmClass>Warning</AlarmClass>
+          <Priority>Medium</Priority>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1004T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1004T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>HAVA BASINCI DÜŞÜK — 6 bar altına düştü, pnömatik sistem çalışamaz</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1005">
+        <AttributeList>
+          <AlarmNumber>1005</AlarmNumber>
+          <Name>AL_VFD01_Fault</Name>
+          <TriggerTag>VFD01_Fault</TriggerTag>
+          <TriggerCondition>TRUE</TriggerCondition>
+          <AlarmClass>Error</AlarmClass>
+          <Priority>High</Priority>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1005T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1005T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>SÜRÜCÜ HATASI — Konveyör motoru frekans dönüştürücü (VFD01) arıza verdi</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1006">
+        <AttributeList>
+          <AlarmNumber>1006</AlarmNumber>
+          <Name>AL_Conv_MotorNotRunning</Name>
+          <TriggerTag>VFD01_Running</TriggerTag>
+          <TriggerCondition>FALSE</TriggerCondition>
+          <AlarmClass>Warning</AlarmClass>
+          <Priority>Medium</Priority>
+          <AdditionalCondition>VFD01_Start=TRUE</AdditionalCondition>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1006T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1006T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>KONVEYÖR MOTORU ÇALIŞMIYOR — Başlatma komutu verildi ama motor dönmüyor</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1007">
+        <AttributeList>
+          <AlarmNumber>1007</AlarmNumber>
+          <Name>AL_Stopper_Timeout</Name>
+          <TriggerTag>Stopper_Cyl_Work</TriggerTag>
+          <TriggerCondition>TIMEOUT</TriggerCondition>
+          <AlarmClass>Warning</AlarmClass>
+          <Priority>Medium</Priority>
+          <TimeoutValue>3000</TimeoutValue>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1007T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1007T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>STOPPER SİLİNDİR ZAMAN AŞIMI — 3sn içinde ileri pozisyona ulaşamadı</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1008">
+        <AttributeList>
+          <AlarmNumber>1008</AlarmNumber>
+          <Name>AL_Clamp_Timeout</Name>
+          <TriggerTag>Clamp_Cyl_Work</TriggerTag>
+          <TriggerCondition>TIMEOUT</TriggerCondition>
+          <AlarmClass>Warning</AlarmClass>
+          <Priority>Medium</Priority>
+          <TimeoutValue>3000</TimeoutValue>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1008T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1008T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>KELEPÇE SİLİNDİR ZAMAN AŞIMI — 3sn içinde kapalı pozisyona ulaşamadı</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1009">
+        <AttributeList>
+          <AlarmNumber>1009</AlarmNumber>
+          <Name>AL_CycleTimeout</Name>
+          <TriggerTag>Cycle_Step</TriggerTag>
+          <TriggerCondition>TIMEOUT</TriggerCondition>
+          <AlarmClass>Error</AlarmClass>
+          <Priority>High</Priority>
+          <TimeoutValue>30000</TimeoutValue>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1009T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1009T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>ÇEVRİM ZAMAN AŞIMI — Otomasyon çevrimi 30sn içinde tamamlanamadı</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+      <SW.Alarm ID="1010">
+        <AttributeList>
+          <AlarmNumber>1010</AlarmNumber>
+          <Name>AL_PartNotDetected</Name>
+          <TriggerTag>Sensor_PartDetect</TriggerTag>
+          <TriggerCondition>TIMEOUT</TriggerCondition>
+          <AlarmClass>Info</AlarmClass>
+          <Priority>Low</Priority>
+          <TimeoutValue>60000</TimeoutValue>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="1010T" CompositionName="AlarmText">
+            <ObjectList>
+              <MultilingualTextItem ID="1010T1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>ÜRÜN ALGILANMADI — 60sn boyunca ürün gelmedi, malzeme beslemesini kontrol edin</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Alarm>
+
+    </ObjectList>
+  </SW.AlarmTable>
+</Document>

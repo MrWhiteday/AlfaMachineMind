@@ -1,0 +1,1 @@
+"""AlfaMachineMind — Analiz Modülleri"""

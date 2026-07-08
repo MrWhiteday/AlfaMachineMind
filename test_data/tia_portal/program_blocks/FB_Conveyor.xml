@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AlfaMachineMind Test Verisi — FB_Conveyor
+  Konveyör otomasyon çevrimi (state machine)
+-->
+<Document>
+  <Engineering version="V17" />
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <Name>FB_Conveyor</Name>
+      <Number>2</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <BlockComment>Konveyör otomasyon çevrimi. Ürün algılama → Stopper ile durdurma → Kelepçeleme → İşlem → Bırakma → Devam. State machine yapısında çalışır.</BlockComment>
+    </AttributeList>
+    <ObjectList>
+
+      <!-- Interface Tanımı -->
+      <SW.Blocks.Interface ID="IF1">
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="i_Auto_Mode" Datatype="Bool"><Comment>Otomatik mod aktif</Comment></Member>
+            <Member Name="i_Part_Detected" Datatype="Bool"><Comment>Ürün algılama sensörü</Comment></Member>
+            <Member Name="i_Conv_End" Datatype="Bool"><Comment>Konveyör bitiş sensörü</Comment></Member>
+            <Member Name="i_Stopper_Home" Datatype="Bool"><Comment>Stopper geri pozisyon</Comment></Member>
+            <Member Name="i_Stopper_Work" Datatype="Bool"><Comment>Stopper ileri pozisyon</Comment></Member>
+            <Member Name="i_Clamp_Home" Datatype="Bool"><Comment>Kelepçe açık pozisyon</Comment></Member>
+            <Member Name="i_Clamp_Work" Datatype="Bool"><Comment>Kelepçe kapalı pozisyon</Comment></Member>
+            <Member Name="i_Safety_OK" Datatype="Bool"><Comment>Güvenlik koşulları OK</Comment></Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="o_Stopper_Valve" Datatype="Bool"><Comment>Stopper valf komutu</Comment></Member>
+            <Member Name="o_Clamp_Valve" Datatype="Bool"><Comment>Kelepçe valf komutu</Comment></Member>
+            <Member Name="o_Cycle_Step" Datatype="Int"><Comment>Çevrim adım numarası</Comment></Member>
+            <Member Name="o_Part_Count" Datatype="Int"><Comment>İşlenen ürün sayısı</Comment></Member>
+          </Section>
+          <Section Name="Static">
+            <Member Name="s_Step" Datatype="Int"><Comment>Mevcut adım (0=Bekleme, 10=Başla, 20=ÜrünAlgıla, 30=Durdur, 40=Kelepçe, 50=İşlem, 60=Bırak, 70=Devam)</Comment></Member>
+            <Member Name="s_Part_Counter" Datatype="Int"><Comment>Toplam ürün sayacı</Comment></Member>
+            <Member Name="s_TON_Process" Datatype="TON"><Comment>İşlem süresi zamanlayıcı (5sn)</Comment></Member>
+            <Member Name="s_TON_CylTimeout" Datatype="TON"><Comment>Silindir timeout zamanlayıcı (3sn)</Comment></Member>
+          </Section>
+        </Sections>
+      </SW.Blocks.Interface>
+
+      <!-- Network 1: Adım 0 - Bekleme -->
+      <SW.Blocks.CompileUnit ID="N1" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Adım 0 — Bekleme</Title>
+          <Comment>Oto mod aktif ve güvenlik OK ise Adım 10'a geç</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="10"><Symbol><Component Name="s_Step" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="11"><Symbol><Component Name="i_Auto_Mode" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="12"><Symbol><Component Name="i_Safety_OK" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF s_Step = 0 AND i_Auto_Mode AND i_Safety_OK THEN
+                    s_Step := 10;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 2: Adım 10 - Başla (Konveyör çalışsın, ürün bekle) -->
+      <SW.Blocks.CompileUnit ID="N2" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Adım 10 — Konveyör Başlat, Ürün Bekle</Title>
+          <Comment>Konveyör çalışıyor, stopper geri, ürün algılama bekleniyor</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="20"><Symbol><Component Name="s_Step" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="21"><Symbol><Component Name="i_Part_Detected" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF s_Step = 10 THEN
+                    o_Stopper_Valve := FALSE;  // Stopper geri
+                    o_Clamp_Valve := FALSE;    // Kelepçe açık
+                    IF i_Part_Detected THEN
+                        s_Step := 20;
+                    END_IF;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 3: Adım 20 - Ürün Algılandı, Stopper Kapat -->
+      <SW.Blocks.CompileUnit ID="N3" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Adım 20 — Stopper İleri</Title>
+          <Comment>Ürün algılandı, stopper silindiri ileri gönderiliyor</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="30"><Symbol><Component Name="s_Step" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="31"><Symbol><Component Name="i_Stopper_Work" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF s_Step = 20 THEN
+                    o_Stopper_Valve := TRUE;  // Stopper ileri
+                    IF i_Stopper_Work THEN
+                        s_Step := 30;
+                    END_IF;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 4: Adım 30 - Kelepçe Kapat -->
+      <SW.Blocks.CompileUnit ID="N4" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Adım 30 — Kelepçe Kapat</Title>
+          <Comment>Stopper ileri pozisyonda, kelepçe kapatılıyor</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="40"><Symbol><Component Name="s_Step" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="41"><Symbol><Component Name="i_Clamp_Work" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF s_Step = 30 THEN
+                    o_Clamp_Valve := TRUE;  // Kelepçe kapat
+                    IF i_Clamp_Work THEN
+                        s_Step := 40;
+                    END_IF;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 5: Adım 40 - İşlem (5sn bekle) -->
+      <SW.Blocks.CompileUnit ID="N5" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Adım 40 — İşlem Süresi</Title>
+          <Comment>Ürün kelepçelendi, 5 saniye işlem süresi</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="50"><Symbol><Component Name="s_Step" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="51"><Symbol><Component Name="s_TON_Process" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF s_Step = 40 THEN
+                    TON(IN := TRUE, PT := T#5s, Q => s_TON_Process.Q);
+                    IF s_TON_Process.Q THEN
+                        s_Step := 50;
+                    END_IF;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 6: Adım 50 - Kelepçe Aç, Stopper Geri -->
+      <SW.Blocks.CompileUnit ID="N6" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Adım 50 — Bırak ve Devam</Title>
+          <Comment>İşlem tamamlandı, kelepçe açılıyor, stopper geri çekiliyor, ürün devam ediyor</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="60"><Symbol><Component Name="s_Step" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="61"><Symbol><Component Name="i_Clamp_Home" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="62"><Symbol><Component Name="i_Stopper_Home" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF s_Step = 50 THEN
+                    o_Clamp_Valve := FALSE;    // Kelepçe aç
+                    o_Stopper_Valve := FALSE;  // Stopper geri
+                    IF i_Clamp_Home AND i_Stopper_Home THEN
+                        s_Part_Counter := s_Part_Counter + 1;
+                        s_Step := 10;  // Başa dön, yeni ürün bekle
+                    END_IF;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 7: Güvenlik Kesintisi -->
+      <SW.Blocks.CompileUnit ID="N7" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Güvenlik Kesintisi</Title>
+          <Comment>Güvenlik koşulları bozulursa çevrimi durdur ve sıfırla</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="70"><Symbol><Component Name="i_Safety_OK" /></Symbol></Access>
+                <Access Scope="LocalVariable" UId="71"><Symbol><Component Name="i_Auto_Mode" /></Symbol></Access>
+              </Parts>
+              <LogicDescription>
+                IF NOT i_Safety_OK OR NOT i_Auto_Mode THEN
+                    o_Stopper_Valve := FALSE;
+                    o_Clamp_Valve := FALSE;
+                    s_Step := 0;  // Bekleme moduna dön
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 8: Çıkışları Güncelle -->
+      <SW.Blocks.CompileUnit ID="N8" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Çıkışları Güncelle</Title>
+          <Comment>Adım ve sayaç değerlerini çıkışlara yaz</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <LogicDescription>
+                o_Cycle_Step := s_Step;
+                o_Part_Count := s_Part_Counter;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

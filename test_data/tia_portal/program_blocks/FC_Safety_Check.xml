@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AlfaMachineMind Test Verisi — FC_Safety_Check
+  Güvenlik kontrol fonksiyonu
+-->
+<Document>
+  <Engineering version="V17" />
+  <SW.Blocks.FC ID="0">
+    <AttributeList>
+      <Name>FC_Safety_Check</Name>
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <BlockComment>Güvenlik koşullarını kontrol eder. Tüm acil stop butonları, güvenlik kapısı ve hava basıncı kontrol edilir. Tüm koşullar sağlandığında Safety_OK bayrağı TRUE olur.</BlockComment>
+    </AttributeList>
+    <ObjectList>
+
+      <!-- Network 1: Güvenlik Zinciri -->
+      <SW.Blocks.CompileUnit ID="N1" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Güvenlik Zinciri Kontrolü</Title>
+          <Comment>E-Stop 1 AND E-Stop 2 AND Güvenlik Kapısı AND Hava Basıncı => Safety_OK</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="10">
+                  <Symbol><Component Name="E_Stop_1" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="11">
+                  <Symbol><Component Name="E_Stop_2" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="12">
+                  <Symbol><Component Name="Safety_Door_Closed" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="13">
+                  <Symbol><Component Name="Air_Pressure_OK" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="14">
+                  <Symbol><Component Name="Safety_OK" /></Symbol>
+                </Access>
+                <Part Name="Contact" UId="15" />
+                <Part Name="Contact" UId="16" />
+                <Part Name="Contact" UId="17" />
+                <Part Name="Contact" UId="18" />
+                <Part Name="Coil" UId="19" />
+              </Parts>
+              <Wires>
+                <Wire UId="W10"><Powerrail /><NameCon UId="15" Name="in" /></Wire>
+                <Wire UId="W11"><NameCon UId="15" Name="out" /><NameCon UId="16" Name="in" /></Wire>
+                <Wire UId="W12"><NameCon UId="16" Name="out" /><NameCon UId="17" Name="in" /></Wire>
+                <Wire UId="W13"><NameCon UId="17" Name="out" /><NameCon UId="18" Name="in" /></Wire>
+                <Wire UId="W14"><NameCon UId="18" Name="out" /><NameCon UId="19" Name="in" /></Wire>
+              </Wires>
+              <LogicDescription>
+                Safety_OK := E_Stop_1 AND E_Stop_2 AND Safety_Door_Closed AND Air_Pressure_OK
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 2: Güvenlik İhlali Durumunda Çıkışları Kapat -->
+      <SW.Blocks.CompileUnit ID="N2" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Güvenlik İhlali — Acil Durdurma</Title>
+          <Comment>Safety_OK FALSE ise tüm motor ve valf çıkışlarını kapat</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="20">
+                  <Symbol><Component Name="Safety_OK" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="21">
+                  <Symbol><Component Name="VFD01_Start" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="22">
+                  <Symbol><Component Name="Fan_Motor_Start" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="23">
+                  <Symbol><Component Name="Stopper_Valve" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="24">
+                  <Symbol><Component Name="Clamp_Valve" /></Symbol>
+                </Access>
+                <Access Scope="GlobalVariable" UId="25">
+                  <Symbol><Component Name="System_Running" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                IF NOT Safety_OK THEN
+                    VFD01_Start := FALSE;
+                    Fan_Motor_Start := FALSE;
+                    Stopper_Valve := FALSE;
+                    Clamp_Valve := FALSE;
+                    System_Running := FALSE;
+                END_IF;
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+    </ObjectList>
+  </SW.Blocks.FC>
+</Document>

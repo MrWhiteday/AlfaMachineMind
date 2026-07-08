@@ -1,0 +1,716 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AlfaMachineMind Test Verisi
+  Senaryo: Basit Konveyör Sistemi
+  Bu dosya TIA Portal V17 tag tablosu XML export formatını simüle eder.
+-->
+<Document>
+  <Engineering version="V17" />
+  <DocumentInfo>
+    <Created>2026-07-08T12:00:00.0Z</Created>
+    <ExportSetting>WithDefaults</ExportSetting>
+    <InstalledProducts>
+      <Product>
+        <DisplayName>Totally Integrated Automation Portal</DisplayName>
+        <DisplayVersion>V17</DisplayVersion>
+      </Product>
+    </InstalledProducts>
+  </DocumentInfo>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- GİRİŞ SİNYALLERİ (Digital Inputs)      -->
+  <!-- ════════════════════════════════════════ -->
+  <SW.Tags.PlcTagTable ID="1">
+    <AttributeList>
+      <Name>Digital_Inputs</Name>
+    </AttributeList>
+    <ObjectList>
+
+      <SW.Tags.PlcTag ID="100" CompositionName="Tags">
+        <AttributeList>
+          <Name>E_Stop_1</Name>
+          <LogicalAddress>%I0.0</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="100C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="100C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Acil Stop Butonu 1 (NC kontak - FALSE = basılı)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="101" CompositionName="Tags">
+        <AttributeList>
+          <Name>E_Stop_2</Name>
+          <LogicalAddress>%I0.1</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="101C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="101C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Acil Stop Butonu 2 (NC kontak - FALSE = basılı)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="102" CompositionName="Tags">
+        <AttributeList>
+          <Name>Safety_Door_Closed</Name>
+          <LogicalAddress>%I0.2</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="102C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="102C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Güvenlik Kapısı Kapalı Sinyali (TRUE = kapalı)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="103" CompositionName="Tags">
+        <AttributeList>
+          <Name>Air_Pressure_OK</Name>
+          <LogicalAddress>%I0.3</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="103C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="103C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Hava Basıncı Yeterli (TRUE = basınç OK, 6 bar üzeri)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="104" CompositionName="Tags">
+        <AttributeList>
+          <Name>Sensor_Conv1_Home</Name>
+          <LogicalAddress>%I0.4</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="104C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="104C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Konveyör 1 Referans Sensörü (Endüktif Prox. PNP)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="105" CompositionName="Tags">
+        <AttributeList>
+          <Name>Sensor_PartDetect</Name>
+          <LogicalAddress>%I0.5</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="105C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="105C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Ürün Algılama Sensörü (Optik, konveyör giriş noktası)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="106" CompositionName="Tags">
+        <AttributeList>
+          <Name>Sensor_Conv1_End</Name>
+          <LogicalAddress>%I0.6</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="106C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="106C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Konveyör 1 Bitiş Sensörü (Ürün çıkış noktası)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="107" CompositionName="Tags">
+        <AttributeList>
+          <Name>VFD01_Ready</Name>
+          <LogicalAddress>%I1.0</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="107C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="107C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Frekans Dönüştürücü 1 Hazır (VFD Ready sinyali)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="108" CompositionName="Tags">
+        <AttributeList>
+          <Name>VFD01_Fault</Name>
+          <LogicalAddress>%I1.1</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="108C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="108C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Frekans Dönüştürücü 1 Arıza (VFD Fault sinyali)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="109" CompositionName="Tags">
+        <AttributeList>
+          <Name>VFD01_Running</Name>
+          <LogicalAddress>%I1.2</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="109C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="109C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Frekans Dönüştürücü 1 Çalışıyor (Running feedback)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="110" CompositionName="Tags">
+        <AttributeList>
+          <Name>Stopper_Cyl_Home</Name>
+          <LogicalAddress>%I1.3</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="110C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="110C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Stopper Silindir Geri Pozisyon (Manyetik switch)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="111" CompositionName="Tags">
+        <AttributeList>
+          <Name>Stopper_Cyl_Work</Name>
+          <LogicalAddress>%I1.4</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="111C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="111C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Stopper Silindir İleri Pozisyon (Manyetik switch)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="112" CompositionName="Tags">
+        <AttributeList>
+          <Name>Clamp_Cyl_Home</Name>
+          <LogicalAddress>%I1.5</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="112C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="112C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Kelepçe Silindir Açık Pozisyon (Manyetik switch)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="113" CompositionName="Tags">
+        <AttributeList>
+          <Name>Clamp_Cyl_Work</Name>
+          <LogicalAddress>%I1.6</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="113C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="113C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Kelepçe Silindir Kapalı Pozisyon (Manyetik switch)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+    </ObjectList>
+  </SW.Tags.PlcTagTable>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- ÇIKIŞ SİNYALLERİ (Digital Outputs)     -->
+  <!-- ════════════════════════════════════════ -->
+  <SW.Tags.PlcTagTable ID="2">
+    <AttributeList>
+      <Name>Digital_Outputs</Name>
+    </AttributeList>
+    <ObjectList>
+
+      <SW.Tags.PlcTag ID="200" CompositionName="Tags">
+        <AttributeList>
+          <Name>VFD01_Start</Name>
+          <LogicalAddress>%Q0.0</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="200C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="200C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Frekans Dönüştürücü 1 Çalıştır Komutu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="201" CompositionName="Tags">
+        <AttributeList>
+          <Name>VFD01_Reverse</Name>
+          <LogicalAddress>%Q0.1</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="201C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="201C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Frekans Dönüştürücü 1 Ters Yön Komutu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="202" CompositionName="Tags">
+        <AttributeList>
+          <Name>VFD01_Reset</Name>
+          <LogicalAddress>%Q0.2</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="202C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="202C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Frekans Dönüştürücü 1 Hata Reset</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="203" CompositionName="Tags">
+        <AttributeList>
+          <Name>Fan_Motor_Start</Name>
+          <LogicalAddress>%Q0.3</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="203C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="203C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Fan Motoru Çalıştır (Direkt start, 1.5kW)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="204" CompositionName="Tags">
+        <AttributeList>
+          <Name>Stopper_Valve</Name>
+          <LogicalAddress>%Q0.4</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="204C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="204C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Stopper Pnömatik Valf (TRUE = silindir ileri)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="205" CompositionName="Tags">
+        <AttributeList>
+          <Name>Clamp_Valve</Name>
+          <LogicalAddress>%Q0.5</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="205C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="205C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Kelepçe Pnömatik Valf (TRUE = kelepçe kapat)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="206" CompositionName="Tags">
+        <AttributeList>
+          <Name>Signal_Lamp_Green</Name>
+          <LogicalAddress>%Q0.6</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="206C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="206C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Sinyal Lambası Yeşil (Makine çalışıyor)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="207" CompositionName="Tags">
+        <AttributeList>
+          <Name>Signal_Lamp_Red</Name>
+          <LogicalAddress>%Q0.7</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="207C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="207C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Sinyal Lambası Kırmızı (Arıza durumu)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+    </ObjectList>
+  </SW.Tags.PlcTagTable>
+
+  <!-- ════════════════════════════════════════ -->
+  <!-- MEMORY / HMI TAG'LERİ                  -->
+  <!-- ════════════════════════════════════════ -->
+  <SW.Tags.PlcTagTable ID="3">
+    <AttributeList>
+      <Name>HMI_Control</Name>
+    </AttributeList>
+    <ObjectList>
+
+      <SW.Tags.PlcTag ID="300" CompositionName="Tags">
+        <AttributeList>
+          <Name>HMI_Start_Btn</Name>
+          <LogicalAddress>%M0.0</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="300C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="300C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>HMI Başlat Butonu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="301" CompositionName="Tags">
+        <AttributeList>
+          <Name>HMI_Stop_Btn</Name>
+          <LogicalAddress>%M0.1</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="301C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="301C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>HMI Durdur Butonu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="302" CompositionName="Tags">
+        <AttributeList>
+          <Name>HMI_Reset_Btn</Name>
+          <LogicalAddress>%M0.2</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="302C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="302C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>HMI Hata Reset Butonu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="303" CompositionName="Tags">
+        <AttributeList>
+          <Name>HMI_Mode_Auto</Name>
+          <LogicalAddress>%M0.3</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="303C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="303C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>HMI Otomatik Mod Seçimi</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="304" CompositionName="Tags">
+        <AttributeList>
+          <Name>HMI_Mode_Manual</Name>
+          <LogicalAddress>%M0.4</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="304C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="304C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>HMI Manuel Mod Seçimi</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="305" CompositionName="Tags">
+        <AttributeList>
+          <Name>System_Auto_Active</Name>
+          <LogicalAddress>%M1.0</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="305C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="305C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Sistem Otomatik Mod Aktif</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="306" CompositionName="Tags">
+        <AttributeList>
+          <Name>System_Manual_Active</Name>
+          <LogicalAddress>%M1.1</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="306C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="306C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Sistem Manuel Mod Aktif</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="307" CompositionName="Tags">
+        <AttributeList>
+          <Name>Safety_OK</Name>
+          <LogicalAddress>%M1.2</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="307C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="307C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Tüm Güvenlik Koşulları Sağlandı (E-Stop + Kapı + Basınç)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="308" CompositionName="Tags">
+        <AttributeList>
+          <Name>System_Running</Name>
+          <LogicalAddress>%M1.3</LogicalAddress>
+          <DataTypeName>Bool</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="308C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="308C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Sistem Çalışıyor Durumu</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="309" CompositionName="Tags">
+        <AttributeList>
+          <Name>Cycle_Step</Name>
+          <LogicalAddress>%MW10</LogicalAddress>
+          <DataTypeName>Int</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="309C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="309C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Otomasyon Çevrim Adım Numarası (0=Bekleme, 10=Başla, 20=Ürün Algıla, 30=Durdur, 40=Kelepçe, 50=İşlem, 60=Bırak, 70=Devam)</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+      <SW.Tags.PlcTag ID="310" CompositionName="Tags">
+        <AttributeList>
+          <Name>Part_Count</Name>
+          <LogicalAddress>%MW12</LogicalAddress>
+          <DataTypeName>Int</DataTypeName>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="310C" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="310C1" CompositionName="Items">
+                <AttributeList>
+                  <Culture>tr-TR</Culture>
+                  <Text>Toplam İşlenen Ürün Sayısı</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Tags.PlcTag>
+
+    </ObjectList>
+  </SW.Tags.PlcTagTable>
+
+</Document>

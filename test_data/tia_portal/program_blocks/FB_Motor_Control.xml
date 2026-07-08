@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AlfaMachineMind Test Verisi — FB_Motor_Control
+  Konveyör motoru VFD üzerinden kontrol
+-->
+<Document>
+  <Engineering version="V17" />
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <Name>FB_Motor_Control</Name>
+      <Number>1</Number>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+      <BlockComment>Konveyör motorunun frekans dönüştürücü (VFD) üzerinden kontrolü. Başlatma koşulları: Safety OK, VFD hazır, arıza yok. Arıza durumunda otomatik durdurma ve reset mekanizması.</BlockComment>
+    </AttributeList>
+    <ObjectList>
+
+      <!-- Interface Tanımı -->
+      <SW.Blocks.Interface ID="IF1">
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v5">
+          <Section Name="Input">
+            <Member Name="i_Start" Datatype="Bool"><Comment>Başlatma komutu</Comment></Member>
+            <Member Name="i_Stop" Datatype="Bool"><Comment>Durdurma komutu</Comment></Member>
+            <Member Name="i_Safety_OK" Datatype="Bool"><Comment>Güvenlik koşulları OK</Comment></Member>
+            <Member Name="i_VFD_Ready" Datatype="Bool"><Comment>VFD hazır sinyali</Comment></Member>
+            <Member Name="i_VFD_Fault" Datatype="Bool"><Comment>VFD arıza sinyali</Comment></Member>
+            <Member Name="i_VFD_Running" Datatype="Bool"><Comment>VFD çalışıyor feedback</Comment></Member>
+            <Member Name="i_Auto_Mode" Datatype="Bool"><Comment>Otomatik mod aktif</Comment></Member>
+          </Section>
+          <Section Name="Output">
+            <Member Name="o_VFD_Start" Datatype="Bool"><Comment>VFD çalıştır komutu</Comment></Member>
+            <Member Name="o_VFD_Reset" Datatype="Bool"><Comment>VFD hata reset komutu</Comment></Member>
+          </Section>
+          <Section Name="Static">
+            <Member Name="s_Motor_Requested" Datatype="Bool"><Comment>Motor çalıştırma talep edildi</Comment></Member>
+            <Member Name="s_Fault_Active" Datatype="Bool"><Comment>Arıza durumu aktif</Comment></Member>
+            <Member Name="s_Start_Delay" Datatype="Bool"><Comment>Başlatma gecikmesi aktif</Comment></Member>
+            <Member Name="s_TON_StartDelay" Datatype="TON"><Comment>Başlatma gecikme zamanlayıcı (2sn)</Comment></Member>
+          </Section>
+        </Sections>
+      </SW.Blocks.Interface>
+
+      <!-- Network 1: Motor Talep (Start/Stop Mantığı) -->
+      <SW.Blocks.CompileUnit ID="N1" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Motor Çalıştırma Talebi</Title>
+          <Comment>Start butonuyla set, Stop butonuyla reset. SR flip-flop mantığı.</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="10">
+                  <Symbol><Component Name="i_Start" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="11">
+                  <Symbol><Component Name="i_Stop" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="12">
+                  <Symbol><Component Name="s_Motor_Requested" /></Symbol>
+                </Access>
+                <Part Name="SR" UId="13" />
+              </Parts>
+              <LogicDescription>
+                SR(S := i_Start, R := i_Stop OR i_VFD_Fault OR NOT i_Safety_OK, Q => s_Motor_Requested)
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 2: Arıza Kontrolü -->
+      <SW.Blocks.CompileUnit ID="N2" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>Arıza Durumu Kontrolü</Title>
+          <Comment>VFD arıza sinyali aktifse arıza durumu set edilir</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="20">
+                  <Symbol><Component Name="i_VFD_Fault" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="21">
+                  <Symbol><Component Name="s_Fault_Active" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                s_Fault_Active := i_VFD_Fault
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 3: Motor Çalıştır Komutu -->
+      <SW.Blocks.CompileUnit ID="N3" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>VFD Çalıştır Komutu</Title>
+          <Comment>Tüm koşullar sağlandığında VFD'ye çalıştır komutu verilir</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="LocalVariable" UId="30">
+                  <Symbol><Component Name="s_Motor_Requested" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="31">
+                  <Symbol><Component Name="i_Safety_OK" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="32">
+                  <Symbol><Component Name="i_VFD_Ready" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="33">
+                  <Symbol><Component Name="i_VFD_Fault" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="34">
+                  <Symbol><Component Name="o_VFD_Start" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                o_VFD_Start := s_Motor_Requested AND i_Safety_OK AND i_VFD_Ready AND NOT i_VFD_Fault
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+      <!-- Network 4: VFD Reset -->
+      <SW.Blocks.CompileUnit ID="N4" CompositionName="CompileUnits">
+        <AttributeList>
+          <Title>VFD Hata Reset</Title>
+          <Comment>HMI reset butonuna basıldığında VFD reset pulse gönderilir</Comment>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Access Scope="GlobalVariable" UId="40">
+                  <Symbol><Component Name="HMI_Reset_Btn" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="41">
+                  <Symbol><Component Name="i_VFD_Fault" /></Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="42">
+                  <Symbol><Component Name="o_VFD_Reset" /></Symbol>
+                </Access>
+              </Parts>
+              <LogicDescription>
+                o_VFD_Reset := HMI_Reset_Btn AND i_VFD_Fault
+              </LogicDescription>
+            </FlgNet>
+          </NetworkSource>
+        </AttributeList>
+      </SW.Blocks.CompileUnit>
+
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

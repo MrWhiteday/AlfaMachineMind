@@ -1,0 +1,11 @@
+# XML parsing
+lxml>=4.9.0
+
+# PDF analizi
+pdfplumber>=0.10.0
+
+# Konsol çıktısı (renkli, formatlı)
+rich>=13.0.0
+
+# Excel/CSV desteği
+openpyxl>=3.1.0

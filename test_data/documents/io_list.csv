@@ -1,0 +1,23 @@
+Adres,Tag Adı,Veri Tipi,Açıklama,Bileşen,Konum
+%I0.0,E_Stop_1,Bool,Acil Stop Butonu 1 (NC kontak),Güvenlik,Panel Ön Yüz
+%I0.1,E_Stop_2,Bool,Acil Stop Butonu 2 (NC kontak),Güvenlik,Makine Arkası
+%I0.2,Safety_Door_Closed,Bool,Güvenlik Kapısı Kapalı Sinyali,Güvenlik,Sol Koruma Kapağı
+%I0.3,Air_Pressure_OK,Bool,Hava Basıncı Yeterli (6 bar üzeri),Pnömatik,Bakım Ünitesi
+%I0.4,Sensor_Conv1_Home,Bool,Konveyör 1 Referans Sensörü (Endüktif PNP),Sensör,Konveyör Giriş
+%I0.5,Sensor_PartDetect,Bool,Ürün Algılama Sensörü (Optik),Sensör,Konveyör Orta
+%I0.6,Sensor_Conv1_End,Bool,Konveyör 1 Bitiş Sensörü,Sensör,Konveyör Çıkış
+%I1.0,VFD01_Ready,Bool,VFD 1 Hazır Sinyali,Sürücü,VFD Panel
+%I1.1,VFD01_Fault,Bool,VFD 1 Arıza Sinyali,Sürücü,VFD Panel
+%I1.2,VFD01_Running,Bool,VFD 1 Çalışıyor Feedback,Sürücü,VFD Panel
+%I1.3,Stopper_Cyl_Home,Bool,Stopper Silindir Geri Pozisyon (Manyetik switch),Pnömatik,Stopper İstasyonu
+%I1.4,Stopper_Cyl_Work,Bool,Stopper Silindir İleri Pozisyon (Manyetik switch),Pnömatik,Stopper İstasyonu
+%I1.5,Clamp_Cyl_Home,Bool,Kelepçe Silindir Açık Pozisyon,Pnömatik,İşlem İstasyonu
+%I1.6,Clamp_Cyl_Work,Bool,Kelepçe Silindir Kapalı Pozisyon,Pnömatik,İşlem İstasyonu
+%Q0.0,VFD01_Start,Bool,VFD 1 Çalıştır Komutu,Sürücü,VFD Panel
+%Q0.1,VFD01_Reverse,Bool,VFD 1 Ters Yön Komutu,Sürücü,VFD Panel
+%Q0.2,VFD01_Reset,Bool,VFD 1 Hata Reset,Sürücü,VFD Panel
+%Q0.3,Fan_Motor_Start,Bool,Fan Motoru Çalıştır (1.5kW direkt start),Motor,Pano İçi
+%Q0.4,Stopper_Valve,Bool,Stopper Pnömatik Valf (5/2 tek bobin),Pnömatik,Stopper İstasyonu
+%Q0.5,Clamp_Valve,Bool,Kelepçe Pnömatik Valf (5/2 tek bobin),Pnömatik,İşlem İstasyonu
+%Q0.6,Signal_Lamp_Green,Bool,Sinyal Lambası Yeşil (Çalışıyor),Gösterge,Sinyal Kolonu
+%Q0.7,Signal_Lamp_Red,Bool,Sinyal Lambası Kırmızı (Arıza),Gösterge,Sinyal Kolonu

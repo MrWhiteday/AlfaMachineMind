@@ -1,0 +1,1 @@
+"""AlfaMachineMind — Dosya Ayrıştırma Modülleri"""

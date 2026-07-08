@@ -1,0 +1,1 @@
+"""AlfaMachineMind — Bilgi Modeli Modülleri"""
