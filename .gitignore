@@ -21,7 +21,9 @@ env/
 
 # AlfaMachineMind Çıktıları (her makinede yeniden oluşturulur)
 output/
+upload_data/
 *.db
+.env
 
 # OS
 .DS_Store

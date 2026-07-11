@@ -1,0 +1,3 @@
+"""
+AlfaMachineMind UI paketi
+"""

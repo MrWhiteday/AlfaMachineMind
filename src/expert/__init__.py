@@ -1,0 +1,3 @@
+"""
+AlfaMachineMind Expert modülü paketi
+"""

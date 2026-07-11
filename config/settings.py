@@ -42,12 +42,16 @@ WATCH_CRITICAL_INTERVAL_MS = 100    # Kritik: her 100ms
 WATCH_IMPORTANT_INTERVAL_MS = 500   # Önemli: her 500ms
 WATCH_NORMAL_INTERVAL_MS = 1000     # Normal: her 1s
 
+# dotenv ayarlarını yükle
+from dotenv import load_dotenv
+load_dotenv(PROJECT_ROOT / ".env")
+
 # ══════════════════════════════════════════════════════════════
-# LLM Ayarları (İleri seviye — şimdilik placeholder)
+# LLM (Yapay Zeka) Ayarları
 # ══════════════════════════════════════════════════════════════
-LLM_MODE = os.environ.get("AMM_LLM_MODE", "api")  # "local" veya "api"
-LLM_API_KEY = os.environ.get("AMM_LLM_API_KEY", "")
-LLM_MODEL = os.environ.get("AMM_LLM_MODEL", "gpt-4")
+LLM_PROVIDER = os.environ.get("AMM_LLM_PROVIDER", "gemini")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash")
 
 # ══════════════════════════════════════════════════════════════
 # Loglama

@@ -9,3 +9,12 @@ rich>=13.0.0
 
 # Excel/CSV desteği
 openpyxl>=3.1.0
+
+# LLM ve Chat UI Bağımlılıkları
+google-generativeai>=0.5.0
+python-dotenv>=1.0.0
+gradio>=4.0.0
+
+# PLC Haberleşme (Runtime)
+python-snap7>=1.3
+asyncua>=1.0
