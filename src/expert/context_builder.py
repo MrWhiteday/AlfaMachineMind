@@ -94,10 +94,24 @@ class SmartContextBuilder:
         cursor.execute("SELECT COUNT(*) FROM alarms")
         alarm_count = cursor.fetchone()[0]
         
-        return f"""### 🏭 Makine Genel Özeti
-Bu sistem {tag_count} Tag, {comp_count} ana bileşen ve {alarm_count} alarm içeren bir endüstriyel makinedir. 
-Sen bu makinenin "AlfaMachineMind Expert" isimli dijital uzmanısın.
-"""
+        # Ek bilgileri çek (Çalışma Prensibi, Saha Notları)
+        cursor.execute("SELECT key, value FROM machine_info WHERE key IN ('machine_principle', 'field_notes')")
+        extras = {row['key']: row['value'] for row in cursor.fetchall()}
+        
+        principle_text = extras.get('machine_principle', '').strip()
+        notes_text = extras.get('field_notes', '').strip()
+        
+        overview = f"### 🏭 Makine Genel Özeti\n"
+        overview += f"Bu sistem {tag_count} Tag, {comp_count} ana bileşen ve {alarm_count} alarm içeren bir endüstriyel makinedir.\n"
+        overview += f"Sen bu makinenin \"AlfaMachineMind Expert\" isimli dijital uzmanısın.\n\n"
+        
+        if principle_text:
+            overview += f"**Senin Zihnine Kazınmış Çalışma Prensipleri (Kendi Bilgin):**\n{principle_text}\n\n"
+            
+        if notes_text:
+            overview += f"**Senin Sahadaki Özel Tecrübelerin (Bizzat yaşadıkların):**\n{notes_text}\n\n"
+            
+        return overview
 
     def _get_relevant_components(self, conn: sqlite3.Connection, keywords: List[str]) -> str:
         cursor = conn.cursor()

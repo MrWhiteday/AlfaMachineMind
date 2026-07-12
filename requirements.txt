@@ -1,8 +1,9 @@
 # XML parsing
 lxml>=4.9.0
 
-# PDF analizi
+# PDF ve DOCX analizi
 pdfplumber>=0.10.0
+python-docx>=1.1.0
 
 # Konsol çıktısı (renkli, formatlı)
 rich>=13.0.0
@@ -18,3 +19,7 @@ gradio>=4.0.0
 # PLC Haberleşme (Runtime)
 python-snap7>=1.3
 asyncua>=1.0
+
+# Excel Parser Bağımlılıkları
+pandas>=2.0.0
+openpyxl>=3.0.0

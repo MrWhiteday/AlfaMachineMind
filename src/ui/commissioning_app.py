@@ -28,7 +28,7 @@ logger = logging.getLogger("AlfaMachineMind.CommissioningUI")
 UPLOAD_DIR = PROJECT_ROOT / "upload_data"
 
 
-def process_commissioning(tag_file, alarm_file, block_files, docs_files):
+def process_commissioning(tag_file, alarm_file, block_files, docs_files, machine_principle, field_notes, docx_files):
     """
     Kullanıcının yüklediği dosyaları doğru hiyerarşiye yerleştirir ve öğrenme sürecini başlatır.
     """
@@ -50,14 +50,16 @@ def process_commissioning(tag_file, alarm_file, block_files, docs_files):
 
         # Tag Dosyası
         if tag_file is not None:
-            shutil.copy(tag_file.name, tia_dir / TIA_TAGS_FILENAME)
+            ext = Path(tag_file.name).suffix
+            shutil.copy(tag_file.name, tia_dir / f"plc_tags{ext}")
             info_messages.append("✅ Tag listesi yüklendi.")
         else:
             info_messages.append("⚠️ Tag listesi boş bırakıldı.")
 
         # Alarm Dosyası
         if alarm_file is not None:
-            shutil.copy(alarm_file.name, tia_dir / TIA_ALARM_FILENAME)
+            ext = Path(alarm_file.name).suffix
+            shutil.copy(alarm_file.name, tia_dir / f"alarm_table{ext}")
             info_messages.append("✅ Alarm tablosu yüklendi.")
         else:
             info_messages.append("⚠️ Alarm tablosu boş bırakıldı.")
@@ -80,6 +82,13 @@ def process_commissioning(tag_file, alarm_file, block_files, docs_files):
         else:
             info_messages.append("⚠️ Doküman/PDF boş bırakıldı.")
 
+        # Word (DOCX) Dosyaları
+        if docx_files is not None:
+            for df in docx_files:
+                dest = docs_dir / Path(df.name).name
+                shutil.copy(df.name, dest)
+            info_messages.append(f"✅ {len(docx_files)} adet Word (.docx) belgesi yüklendi.")
+
         # Öğrenmeyi Başlat
         DEFAULT_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         
@@ -87,7 +96,7 @@ def process_commissioning(tag_file, alarm_file, block_files, docs_files):
         
         try:
             # Öğrenme fonksiyonunu çağır (main.py içerisindeki)
-            run_commissioning(UPLOAD_DIR, DEFAULT_OUTPUT_DIR)
+            run_commissioning(UPLOAD_DIR, DEFAULT_OUTPUT_DIR, machine_principle, field_notes)
             result_msg = f"{info_text}\n\n🎉 ÖĞRENME BAŞARIYLA TAMAMLANDI! \nÇıktılar {DEFAULT_OUTPUT_DIR.name}/ dizinine kaydedildi."
             return result_msg
         except Exception as e:
@@ -100,7 +109,7 @@ def process_commissioning(tag_file, alarm_file, block_files, docs_files):
 def main():
     theme = gr.themes.Soft(primary_hue="emerald", neutral_hue="slate")
 
-    with gr.Blocks(title="AlfaMachineMind Commissioning", theme=theme) as app:
+    with gr.Blocks(title="AlfaMachineMind Commissioning") as app:
         gr.Markdown(
             """
             # ⚙️ AlfaMachineMind - Makine Öğretme (Commissioning)
@@ -120,19 +129,25 @@ def main():
                 gr.Markdown("### 2. Dokümantasyon Verileri")
                 docs_inputs = gr.File(label="📄 E-Plan / IO Listeleri (PDF, CSV, XLSX)", file_count="multiple")
                 
-                gr.Markdown("### 3. İşlem")
+            with gr.Column():
+                gr.Markdown("### 3. Ekstra Makine Bilgileri (Opsiyonel)")
+                machine_principle_input = gr.Textbox(label="Makine Genel Çalışma Prensibi", lines=3, placeholder="Bu makine ne iş yapar? Ana akış nasıldır?")
+                field_notes_input = gr.Textbox(label="Saha Notları & Tecrübeler", lines=3, placeholder="Kronik sorunlar, temizlenmesi gereken yerler, operatör tavsiyeleri vb.")
+                docx_inputs = gr.File(label="📄 Uzun Anlatımlar (Word .docx Yükle)", file_count="multiple", file_types=[".docx"])
+                
+                gr.Markdown("### 4. İşlem")
                 submit_btn = gr.Button("🧠 Öğrenmeyi Başlat", variant="primary")
                 
                 output_text = gr.Textbox(label="Sonuç Logları", lines=10, interactive=False)
 
         submit_btn.click(
             fn=process_commissioning,
-            inputs=[tag_input, alarm_input, block_inputs, docs_inputs],
+            inputs=[tag_input, alarm_input, block_inputs, docs_inputs, machine_principle_input, field_notes_input, docx_inputs],
             outputs=output_text
         )
 
     logger.info("Commissioning UI başlatılıyor (http://localhost:7861)...")
-    app.launch(server_name="0.0.0.0", server_port=7861)
+    app.launch(server_name="0.0.0.0", server_port=7861, theme=theme)
 
 
 if __name__ == "__main__":

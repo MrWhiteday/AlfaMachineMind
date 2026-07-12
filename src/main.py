@@ -42,7 +42,7 @@ logging.basicConfig(
 logger = logging.getLogger("AlfaMachineMind")
 
 
-def run_commissioning(input_dir: Path, output_dir: Path):
+def run_commissioning(input_dir: Path, output_dir: Path, machine_principle: str = "", field_notes: str = ""):
     """Commissioning (öğrenme) sürecini çalıştırır."""
 
     logger.info("=" * 60)
@@ -68,7 +68,10 @@ def run_commissioning(input_dir: Path, output_dir: Path):
     logger.info("─" * 40)
 
     tag_results = {"tags": [], "summary": {}}
-    tags_file = tia_dir / TIA_TAGS_FILENAME
+    
+    # plc_tags.* dosyasını bul (xml, csv, xlsx vb.)
+    tags_files = list(tia_dir.glob("plc_tags.*"))
+    tags_file = tags_files[0] if tags_files else (tia_dir / "plc_tags.xml")
 
     if tags_file.exists():
         tag_parser = TagParser(tags_file)
@@ -119,7 +122,9 @@ def run_commissioning(input_dir: Path, output_dir: Path):
     logger.info("─" * 40)
 
     alarm_results = {"alarms": [], "summary": {}}
-    alarm_file = tia_dir / TIA_ALARM_FILENAME
+    
+    alarm_files = list(tia_dir.glob("alarm_table.*"))
+    alarm_file = alarm_files[0] if alarm_files else (tia_dir / "alarm_table.xml")
 
     if alarm_file.exists():
         alarm_parser = AlarmParser(alarm_file)
@@ -153,6 +158,15 @@ def run_commissioning(input_dir: Path, output_dir: Path):
 
                 summary = result.get("summary", {})
                 logger.info(f"     ✅ {summary.get('io_entry_count', 0)} IO girdi tespit edildi.")
+            elif doc_file.suffix.lower() == ".docx":
+                logger.info(f"  📄 {doc_file.name} (Word) analiz ediliyor...")
+                from src.parsers.docx_parser import DocxParser
+                docx_parser = DocxParser(doc_file)
+                res = docx_parser.parse()
+                text = res.get("text", "")
+                if text:
+                    field_notes += f"\n\n--- [Ek Doküman: {doc_file.name}] ---\n{text}"
+                    logger.info(f"     ✅ Word belgesi saha notlarına eklendi ({res.get('char_count', 0)} karakter).")
     else:
         logger.warning(f"  ⚠️ Doküman dizini bulunamadı: {docs_dir}")
 
@@ -198,6 +212,11 @@ def run_commissioning(input_dir: Path, output_dir: Path):
 
     for block in all_blocks:
         knowledge.load_program_block(block)
+
+    if machine_principle:
+        knowledge.db.set_machine_info("machine_principle", machine_principle)
+    if field_notes:
+        knowledge.db.set_machine_info("field_notes", field_notes)
 
     logger.info("  ✅ Bilgi modeli veritabanına yüklendi.")
 

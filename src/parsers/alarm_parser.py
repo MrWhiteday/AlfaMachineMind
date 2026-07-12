@@ -5,6 +5,7 @@ TIA Portal alarm tanımlarını XML formatından ayrıştırır.
 from pathlib import Path
 from typing import Any
 from lxml import etree
+import pandas as pd
 
 from src.parsers.base_parser import BaseParser
 
@@ -52,18 +53,35 @@ class AlarmParser(BaseParser):
         if not self.validate():
             return self.results
 
+        suffix = self.file_path.suffix.lower()
+        if suffix == ".xml":
+            self._parse_xml()
+        elif suffix == ".xlsx":
+            self._parse_xlsx()
+        else:
+            self._add_error(f"Desteklenmeyen dosya formatı: {suffix}")
+            return self.results
+
+        self.results = {
+            "alarms": [a.to_dict() for a in self.alarms],
+            "summary": self._generate_summary(),
+        }
+        return self.results
+
+    def _parse_xml(self):
+        """XML formatını parse eder."""
         try:
             tree = etree.parse(str(self.file_path))
             root = tree.getroot()
         except etree.XMLSyntaxError as e:
             self._add_error(f"XML parse hatası: {e}")
-            return self.results
+            return
 
         # Alarm tablosunu bul
         alarm_tables = root.findall(".//SW.AlarmTable")
         if not alarm_tables:
             self._add_warning("XML dosyasında alarm tablosu bulunamadı.")
-            return self.results
+            return
 
         for table in alarm_tables:
             for alarm_elem in table.findall(".//SW.Alarm"):
@@ -71,11 +89,35 @@ class AlarmParser(BaseParser):
                 if alarm:
                     self.alarms.append(alarm)
 
-        self.results = {
-            "alarms": [a.to_dict() for a in self.alarms],
-            "summary": self._generate_summary(),
-        }
-        return self.results
+    def _parse_xlsx(self):
+        """Excel formatını parse eder (HMI Alarms veya Controller Alarms)."""
+        try:
+            df = pd.read_excel(self.file_path)
+            df = df.fillna("")
+
+            for index, row in df.iterrows():
+                row_dict = row.to_dict()
+                
+                alarm = AlarmInfo()
+                
+                # Excel'deki farklı isimlendirmeleri tolere et
+                # Örn: ID, Alarm number, vb.
+                num_str = str(row_dict.get("ID") or row_dict.get("Alarm number") or row_dict.get("Number") or "0")
+                if num_str.replace(".0", "").isdigit():
+                    alarm.alarm_number = int(num_str.replace(".0", ""))
+                
+                alarm.name = str(row_dict.get("Name") or row_dict.get("Alarm name") or "")
+                alarm.trigger_tag = str(row_dict.get("Trigger tag") or row_dict.get("Tag") or "")
+                alarm.alarm_class = str(row_dict.get("Alarm class") or row_dict.get("Class") or "Warning")
+                alarm.alarm_text = str(row_dict.get("Alarm text") or row_dict.get("Text") or row_dict.get("Alarm text 1") or "")
+                
+                if not alarm.name and not alarm.alarm_text:
+                    continue # Boş satır
+                    
+                self.alarms.append(alarm)
+
+        except Exception as e:
+            self._add_error(f"XLSX parse hatası: {e}")
 
     def _parse_single_alarm(self, alarm_elem) -> AlarmInfo | None:
         """Tek bir alarm tanımını ayrıştırır."""

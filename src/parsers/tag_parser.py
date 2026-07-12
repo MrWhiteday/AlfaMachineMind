@@ -3,6 +3,7 @@ AlfaMachineMind — TIA Portal Tag Tablosu Parser
 PLC tag tablolarını XML veya CSV formatından ayrıştırır.
 """
 import csv
+import pandas as pd
 from pathlib import Path
 from typing import Any
 from lxml import etree
@@ -75,6 +76,8 @@ class TagParser(BaseParser):
             self._parse_xml()
         elif suffix == ".csv":
             self._parse_csv()
+        elif suffix == ".xlsx":
+            self._parse_xlsx()
         else:
             self._add_error(f"Desteklenmeyen dosya formatı: {suffix}")
             return self.results
@@ -181,6 +184,21 @@ class TagParser(BaseParser):
 
         except Exception as e:
             self._add_error(f"CSV parse hatası: {e}")
+
+    def _parse_xlsx(self):
+        """Excel (XLSX) formatındaki tag tablosunu ayrıştırır."""
+        try:
+            df = pd.read_excel(self.file_path)
+            df = df.fillna("")
+            
+            for index, row in df.iterrows():
+                row_dict = row.to_dict()
+                tag_info = self._parse_csv_row(row_dict)
+                if tag_info:
+                    self.tags.append(tag_info)
+
+        except Exception as e:
+            self._add_error(f"XLSX parse hatası: {e}")
 
     def _parse_csv_row(self, row: dict) -> TagInfo | None:
         """CSV'deki tek bir satırı ayrıştırır."""
